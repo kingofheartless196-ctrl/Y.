@@ -1,0 +1,173 @@
+game.Workspace.Gravity = 100 local UIS = game:GetService("UserInputService")
+local player = game.Players.LocalPlayer
+
+UIS.InputBegan:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.Q then
+		local root = player.Character.HumanoidRootPart
+		root.Velocity = root.CFrame.LookVector * 100
+	end
+end) script.Parent.Touched:Connect(function(hit)
+	local humanoid = hit.Parent:FindFirstChild("Humanoid")
+
+	if humanoid then
+		humanoid.JumpPower = 120
+		task.wait(2)
+		humanoid.JumpPower = 50
+	end
+end) game.Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(function(character)
+		local humanoid = character:WaitForChild("Humanoid")
+		humanoid.WalkSpeed = 30
+	end)
+end)
++------------------+
+|  Script Menu     |
+|                  |
+| [ Speed: OFF ]   |
+| [ Double Jump ]  |
++------------------+
+
+ScreenGui
+└─ Frame
+   ├─ SpeedButton
+   ├─ DoubleJumpButton
+   └─ TitleLabellocal player = game.Players.LocalPlayer
+
+local speedEnabled = false
+local doubleJumpEnabled = false
+
+local speedButton = script.Parent.SpeedButton
+local jumpButton = script.Parent.DoubleJumpButton
+
+speedButton.MouseButton1Click:Connect(function()
+	speedEnabled = not speedEnabled
+
+	local character = player.Character
+	if character then
+		local humanoid = character:FindFirstChild("Humanoid")
+
+		if humanoid then
+			if speedEnabled then
+				humanoid.WalkSpeed = 32
+				speedButton.Text = "Speed: ON"
+			else
+				humanoid.WalkSpeed = 16
+				speedButton.Text = "Speed: OFF"
+			end
+		end
+	end
+end)
+
+jumpButton.MouseButton1Click:Connect(function()
+	doubleJumpEnabled = not doubleJumpEnabled
+
+	if doubleJumpEnabled then
+		jumpButton.Text = "Double Jump: ON"
+	else
+		jumpButton.Text = "Double Jump: OFF"
+	end
+end)local player = game.Players.LocalPlayer
+
+local frame = script.Parent
+local speedBox = frame.SpeedBox
+local setButton = frame.SetSpeed
+
+local function getHumanoid()
+	local character = player.Character or player.CharacterAdded:Wait()
+	return character:WaitForChild("Humanoid")ScreenGui
+└─ Frame
+   ├─ Title (TextLabel)
+   ├─ SpeedBox (TextBox)
+   └─ SetSpeed (TextButton)local player = game.Players.LocalPlayer
+
+local frame = script.Parent
+local speedBox = frame.SpeedBox
+local setButton = frame.SetSpeed
+
+local function getHumanoid()
+	local character = player.Character or player.CharacterAdded:Wait()
+	return character:WaitForChild("Humanoid")
+end
+
+setButton.MouseButton1Click:Connect(function()
+	local speed = tonumber(speedBox.Text)
+
+	if speed then
+		local humanoid = getHumanoid()
+
+		-- Clamp values for safety
+		speed = math.clamp(speed, 0, 100)
+
+		humanoid.WalkSpeed = speed
+	end
+end)ScreenGui
+└─ Frame
+   ├─ Title (TextLabel)
+   ├─ SpeedBox (TextBox)
+   ├─ SetSpeed (TextButton)
+   ├─ GravityBox (TextBox)
+   └─ SetGravity (TextButton)local player = game.Players.LocalPlayer
+
+local frame = script.Parent
+local speedBox = frame.SpeedBox
+local gravityBox = frame.GravityBox
+
+local speedButton = frame.SetSpeed
+local gravityButton = frame.SetGravity
+
+local function getHumanoid()
+	local character = player.Character or player.CharacterAdded:Wait()
+	return character:WaitForChild("Humanoid")
+end
+
+speedButton.MouseButton1Click:Connect(function()
+	local speed = tonumber(speedBox.Text)
+
+	if speed then
+		speed = math.clamp(speed, 0, 200)
+
+		local humanoid = getHumanoid()
+		humanoid.WalkSpeed = speed
+	end
+end)
+
+gravityButton.MouseButton1Click:Connect(function()
+	local gravity = tonumber(gravityBox.Text)
+
+	if gravity then
+		gravity = math.clamp(gravity, 0, 500)
+
+		workspace.Gravity = gravity
+	end
+end)local UIS = game:GetService("UserInputService")
+
+local dragging = false
+local dragStart
+local startPos
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+	end
+end)
+
+frame.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = false
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local delta = input.Position - dragStart
+
+		frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
